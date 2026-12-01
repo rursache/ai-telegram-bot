@@ -40,7 +40,10 @@ python bot/main.py
 | `PROVIDER` | `openai` | AI provider: `openai` or `anthropic` |
 | `API_KEY` | - | API key for your chosen provider |
 | `TELEGRAM_BOT_TOKEN` | - | Telegram bot token from [@BotFather](https://t.me/BotFather) |
-| `MODEL` | auto | Model name (defaults based on provider) |
+| `MODEL` | auto | Model name (`gpt-6.1-terra` for OpenAI, `claude-sonnet-5-5` for Anthropic) |
+| `EFFORT` | `none` / `high` | Reasoning effort: OpenAI `reasoning_effort` (default `none`), Anthropic `output_config.effort` (default `high`). Empty to omit |
+| `FALLBACKS` | `default` | Anthropic only: server-side refusal fallback (`fallbacks` parameter). Empty to disable |
+| `TRANSCRIPTION_MODEL` | `whisper-1` | OpenAI only: model used to transcribe voice messages |
 | `ADMIN_USER_IDS` | `-` | Comma-separated admin Telegram user IDs |
 | `ALLOWED_TELEGRAM_USER_IDS` | `*` | Comma-separated allowed user IDs, or `*` for all |
 | `ASSISTANT_PROMPT` | `You are a helpful assistant.` | System prompt |

@@ -36,8 +36,6 @@ class AITelegramBot:
         ] + self.commands
         self.unsupported_message = "This file type is not supported. I can only process text messages and images."
 
-    # -- Handlers --
-
     async def reset(self, update: Update, _: ContextTypes.DEFAULT_TYPE):
         if not await self._is_allowed(update):
             return
@@ -138,20 +136,19 @@ class AITelegramBot:
             else:
                 return
 
-        try:
-            await update.effective_message.reply_chat_action(
-                action=constants.ChatAction.TYPING,
-                message_thread_id=_thread_id(update),
-            )
-            stream = self.ai.get_chat_response(chat_id=chat_id, query=prompt)
-            await self._stream_to_chat(update, context, chat_id, stream)
-        except Exception as e:
-            logging.exception(e)
-            await update.effective_message.reply_text(
-                message_thread_id=_thread_id(update),
-                reply_to_message_id=_reply_id(self.config, update),
-                text=f"Error: {e}",
-            )
+        async def _execute():
+            try:
+                stream = self.ai.get_chat_response(chat_id=chat_id, query=prompt)
+                await self._stream_to_chat(update, context, chat_id, stream)
+            except Exception as e:
+                logging.exception(e)
+                await update.effective_message.reply_text(
+                    message_thread_id=_thread_id(update),
+                    reply_to_message_id=_reply_id(self.config, update),
+                    text=f"Error: {e}",
+                )
+
+        await _with_typing(update, context, _execute)
 
     async def audio(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not await self._is_allowed(update):
@@ -166,7 +163,6 @@ class AITelegramBot:
 
         chat_id = update.effective_chat.id
         attachment = update.message.effective_attachment
-        # Voice messages are a single object, audio files may vary
         file_id = attachment.file_id if hasattr(attachment, 'file_id') else attachment[-1].file_id
 
         async def _execute():
@@ -179,7 +175,6 @@ class AITelegramBot:
                 logging.info(f'Transcribing audio from {update.message.from_user.name} (id: {update.message.from_user.id})')
                 transcript = await self.ai.transcribe(filename)
 
-                # Send transcript and get AI response
                 response_text = f"_Transcript:_\n\"{transcript}\"\n\n_Answer:_\n"
                 stream = self.ai.get_chat_response(chat_id=chat_id, query=transcript)
                 await self._stream_to_chat(update, context, chat_id, stream, prefix=response_text)
@@ -281,10 +276,7 @@ class AITelegramBot:
             await _edit_message(context, chat_id=None, message_id=inline_message_id,
                                 text=f"{query}\n\nError: {e}", is_inline=True)
 
-    # -- Streaming helper --
-
     async def _stream_to_chat(self, update: Update, context, chat_id: int, stream, prefix: str = ''):
-        """Stream AI response to a Telegram chat, editing message as content arrives."""
         i = 0
         prev = ''
         sent_message = None
@@ -349,8 +341,6 @@ class AITelegramBot:
 
             i += 1
 
-    # -- Auth --
-
     async def _is_allowed(self, update: Update) -> bool:
         user_id = update.message.from_user.id
         if not self._is_user_allowed(user_id):
@@ -368,8 +358,6 @@ class AITelegramBot:
         allowed = self.config['allowed_user_ids'].split(',')
         admin = self.config['admin_user_ids'].split(',')
         return str(user_id) in allowed or str(user_id) in admin
-
-    # -- Bot setup --
 
     async def _post_init(self, application: Application):
         await application.bot.set_my_commands(self.group_commands, scope=BotCommandScopeAllGroupChats())
@@ -401,8 +389,6 @@ class AITelegramBot:
         application.add_error_handler(_error_handler)
         application.run_polling()
 
-
-# -- Utility functions --
 
 def _message_text(message) -> str:
     from telegram import MessageEntity

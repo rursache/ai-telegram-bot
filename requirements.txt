@@ -1,4 +1,4 @@
-python-dotenv~=1.0
-python-telegram-bot~=22.7
-openai~=2.29
-anthropic~=0.85
+python-dotenv~=1.2
+python-telegram-bot~=22.8
+openai~=3.61
+anthropic~=2.15

@@ -10,7 +10,9 @@ services:
       - API_KEY=your_key_here
       - TELEGRAM_BOT_TOKEN=your_token_here
       # Optional - defaults shown
-      # - MODEL=gpt-5-mini-2025-08-07
+      # - MODEL=gpt-6.1-terra
+      # - EFFORT=none
+      # - TRANSCRIPTION_MODEL=whisper-1
       # - ADMIN_USER_IDS=-
       # - ALLOWED_TELEGRAM_USER_IDS=*
       # - ASSISTANT_PROMPT=You are a helpful assistant.
