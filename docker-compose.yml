@@ -11,7 +11,8 @@ services:
       - TELEGRAM_BOT_TOKEN=your_token_here
       # Optional - defaults shown
       # - MODEL=gpt-6.1-terra
-      # - EFFORT=none
+      # - EFFORT=none # high for Anthropic
+      # - FALLBACKS=default # Anthropic only
       # - TRANSCRIPTION_MODEL=whisper-1
       # - ADMIN_USER_IDS=-
       # - ALLOWED_TELEGRAM_USER_IDS=*
